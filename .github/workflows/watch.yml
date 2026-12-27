@@ -1,0 +1,55 @@
+name: Watch Reels
+
+on:
+  workflow_dispatch:
+    inputs:
+      shortcode:
+        description: "Instagram Reel Shortcode"
+        required: true
+        type: string
+      run_id:
+        description: "n8n Run ID"
+        required: false
+        type: string
+        default: "manual"
+
+jobs:
+  watch:
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20]
+    timeout-minutes: 280
+    runs-on: ubuntu-latest
+    env:
+      SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+      SUPABASE_KEY: ${{ secrets.SUPABASE_KEY }}
+      SHORTCODE: ${{ inputs.shortcode }}
+      RUN_ID: ${{ inputs.run_id }}
+      SHARD: ${{ matrix.shard }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install dependencies and Chromium
+        run: |
+          if [ -f package.json ]; then
+            npm ci || npm install
+          fi
+          npx playwright install --with-deps chromium
+
+      - name: Run watch loop
+        id: watch_step
+        continue-on-error: true
+        run: node watch.js --minutes 270 --shard "${{ matrix.shard }}" --shortcode "${{ inputs.shortcode }}"
+
+      - name: Report results to Supabase
+        if: always()
+        env:
+          WATCH_OUTCOME: ${{ steps.watch_step.outcome }}
+        run: node report.js
