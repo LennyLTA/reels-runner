@@ -19,7 +19,7 @@ jobs:
       fail-fast: false
       matrix:
         shard: [1, 2, 3]
-    timeout-minutes: 15
+    timeout-minutes: 20
     runs-on: ubuntu-latest
     env:
       SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
@@ -46,10 +46,12 @@ jobs:
       - name: Run watch loop
         id: watch_step
         continue-on-error: true
-        run: node watch.js --minutes 270 --shard "${{ matrix.shard }}" --shortcode "${{ inputs.shortcode }}"
+        run: node watch.js --minutes 15 --shard "${{ matrix.shard }}" --shortcode "${{ inputs.shortcode }}"
 
       - name: Report results to Supabase
         if: always()
         env:
+          WATCH_OUTCOME: ${{ steps.watch_step.outcome }}
+        run: node report.js
           WATCH_OUTCOME: ${{ steps.watch_step.outcome }}
         run: node report.js
