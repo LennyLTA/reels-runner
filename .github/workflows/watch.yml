@@ -53,5 +53,3 @@ jobs:
         env:
           WATCH_OUTCOME: ${{ steps.watch_step.outcome }}
         run: node report.js
-          WATCH_OUTCOME: ${{ steps.watch_step.outcome }}
-        run: node report.js
