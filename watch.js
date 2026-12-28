@@ -1,3 +1,4 @@
+import fs from "node:fs";
 import { chromium } from "playwright";
 
 const args = process.argv.slice(2);
@@ -96,6 +97,13 @@ async function run() {
   }
 
   console.log(`[Shard ${shard}] Fertig. sent=${sent}, failed=${failed}`);
+
+  if (process.env.GITHUB_ENV) {
+    fs.appendFileSync(
+      process.env.GITHUB_ENV,
+      `VIEWS_SENT=${sent}\nVIEWS_FAILED=${failed}\n`
+    );
+  }
 }
 
 run().catch((err) => {
