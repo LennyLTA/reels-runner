@@ -11,12 +11,14 @@ async function main() {
     return;
   }
 
-  const baseUrl = rawUrl.replace(/\/+$/, "").replace(/\/rest\/v1\/?$/, "");
+  const baseUrl = new URL(rawUrl.trim()).origin;
   const viewsSent = Number(process.env.VIEWS_SENT || 0);
   const viewsFailed = Number(process.env.VIEWS_FAILED || 0);
   const status = outcome === "success" ? "done" : "partial_or_failed";
 
   const endpoint = `${baseUrl}/rest/v1/reels?shortcode=eq.${encodeURIComponent(shortcode)}`;
+  console.log("Calling endpoint:", endpoint);
+
   const res = await fetch(endpoint, {
     method: "PATCH",
     headers: {
